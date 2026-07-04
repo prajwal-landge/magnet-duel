@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Magnet Duel | Premium 1v1 Physics Arcade</title>
+  <meta name="description" content="A tense 1v1 physics-based magnetic duel. Pull, repel, and capture metal orbs before the collapsing field crushes the arena. Play against an adaptive bot in various arenas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="space-void">
+  <!-- Glowing Magnetic Field Background for Landing Page -->
+  <div class="magnetic-field-bg" id="menu-bg-canvas-container">
+    <canvas id="bg-canvas"></canvas>
+  </div>
+
+  <!-- Main Game Container Wrapper -->
+  <main id="app-wrapper">
+
+    <!-- HOME SCREEN -->
+    <section id="home-screen" class="screen active">
+      <div class="header-container">
+        <h1 class="game-title">MAGNET <span class="neon-glow">DUEL</span></h1>
+        <p class="tagline">Pull. Block. Outsmart. Win before the field collapses.</p>
+      </div>
+
+      <div class="action-container">
+        <button id="play-btn" class="glow-btn">START DUEL</button>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Panel Left: Preferences -->
+        <div class="settings-panel">
+          <h2 class="panel-title">DUEL SETUP</h2>
+          
+          <div class="setting-group">
+            <label>Difficulty</label>
+            <div class="capsule-select" data-setting="difficulty">
+              <button class="capsule-btn" data-value="easy">Easy</button>
+              <button class="capsule-btn active" data-value="normal">Normal</button>
+              <button class="capsule-btn" data-value="hard">Hard</button>
+              <button class="capsule-btn" data-value="insane">Insane</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Arena Size</label>
+            <div class="capsule-select" data-setting="arenaSize">
+              <button class="capsule-btn" data-value="small">Small</button>
+              <button class="capsule-btn active" data-value="medium">Medium</button>
+              <button class="capsule-btn" data-value="large">Large</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Match Speed</label>
+            <div class="capsule-select" data-setting="matchSpeed">
+              <button class="capsule-btn active" data-value="normal">Normal</button>
+              <button class="capsule-btn" data-value="fast">Fast</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Bot Style</label>
+            <div class="capsule-select" data-setting="botStyle">
+              <button class="capsule-btn" data-value="aggressive">Aggressive</button>
+              <button class="capsule-btn" data-value="defensive">Defensive</button>
+              <button class="capsule-btn active" data-value="unpredictable">Adaptive</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Right: Customization -->
+        <div class="settings-panel">
+          <h2 class="panel-title">CUSTOMIZATION</h2>
+
+          <div class="setting-group">
+            <label>Player Magnet Skin</label>
+            <div class="skin-select-grid" data-setting="playerSkin">
+              <button class="skin-btn active cyan-theme" data-value="blue" title="Blue Core">
+                <span class="color-preview"></span> Blue Core
+              </button>
+              <button class="skin-btn red-theme" data-value="red" title="Red Core">
+                <span class="color-preview"></span> Red Core
+              </button>
+              <button class="skin-btn gold-theme" data-value="gold" title="Gold Core">
+                <span class="color-preview"></span> Gold Core
+              </button>
+              <button class="skin-btn green-theme" data-value="neon" title="Neon Core">
+                <span class="color-preview"></span> Neon Core
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Arena Theme</label>
+            <div class="theme-select-grid" data-setting="arenaTheme">
+              <button class="theme-btn active" data-value="space-void">Space Void</button>
+              <button class="theme-btn" data-value="cyber-grid">Cyber Grid</button>
+              <button class="theme-btn" data-value="molten-core">Molten Core</button>
+              <button class="theme-btn" data-value="ice-field">Ice Field</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer-info">
+        <p>Press <kbd>SPACE</kbd> to repel (push) orbs on desktop. Drag/Hold mouse or touch screen to aim polarity.</p>
+        <button id="toggle-sound-btn" class="icon-btn" aria-label="Toggle Sound">
+          <span class="sound-icon">🔊 Audio ON</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="screen">
+      <!-- Sudden Death Vignette Overlay -->
+      <div id="sudden-death-vignette"></div>
+
+      <!-- HUD Overlay -->
+      <div id="hud">
+        <!-- Left: Player Profile & Score -->
+        <div class="hud-profile player-hud">
+          <div class="avatar player-avatar" id="hud-player-avatar"></div>
+          <div class="info">
+            <span class="name">YOU</span>
+            <div class="score-display"><span id="player-score" class="score-val">0</span> <span class="max-score">/ <span class="target-score-display">5</span></span></div>
+          </div>
+        </div>
+
+        <!-- Center: Match Meta -->
+        <div class="hud-center">
+          <div class="timer-container">
+            <span id="match-timer">00:30</span>
+          </div>
+          <div class="shrink-bar-outer">
+            <div id="shrink-bar-fill"></div>
+            <span class="shrink-text">FIELD BOUNDARY</span>
+          </div>
+        </div>
+
+        <!-- Right: Bot Profile & Score -->
+        <div class="hud-profile bot-hud" style="position: relative;">
+          <div id="bot-status" class="bot-status-tag">IDLE</div>
+          <div class="info">
+            <span class="name">BOT</span>
+            <div class="score-display"><span id="bot-score" class="score-val">0</span> <span class="max-score">/ <span class="target-score-display">5</span></span></div>
+          </div>
+          <div class="avatar bot-avatar"></div>
+        </div>
+      </div>
+
+      <!-- Main Canvas Arena -->
+      <div id="canvas-container">
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <!-- Mobile Controls Overlay -->
+      <div id="mobile-controls" class="mobile-controls-flex">
+        <button id="mobile-repel-btn" class="repel-action-btn">REPEL</button>
+        <button id="mobile-hyper-btn" class="hyper-action-btn locked" disabled>HYPER PULL</button>
+      </div>
+
+      <!-- Back to Menu Button -->
+      <button id="quit-btn" class="quit-match-btn" title="Quit Match">✖</button>
+    </section>
+
+    <!-- COUNTDOWN OVERLAY -->
+    <div id="countdown-overlay" class="overlay">
+      <div id="countdown-number">3</div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="game-over-overlay" class="overlay">
+      <div class="game-over-panel glass-card">
+        <h2 id="result-title" class="neon-glow">VICTORY</h2>
+        <p id="result-subtitle" class="match-duration">Match complete in 24 seconds</p>
+
+        <!-- Score board comparison -->
+        <div class="score-board-flex">
+          <div class="player-result">
+            <h3>YOU</h3>
+            <span id="final-player-score" class="result-score">5</span>
+          </div>
+          <div class="result-divider">:</div>
+          <div class="bot-result">
+            <h3>BOT</h3>
+            <span id="final-bot-score" class="result-score">3</span>
+          </div>
+        </div>
+
+        <div class="statistics-recap">
+          <div class="stat-row">
+            <span>Peak Velocity Orb:</span>
+            <span id="stat-peak-speed">150 px/s</span>
+          </div>
+          <div class="stat-row">
+            <span>Contested Steals:</span>
+            <span id="stat-steals">12</span>
+          </div>
+          <div class="stat-row">
+            <span>Polarity Swaps:</span>
+            <span id="stat-swaps">8</span>
+          </div>
+        </div>
+
+        <div class="game-over-actions">
+          <button id="replay-btn" class="glow-btn action-btn-glow">PLAY AGAIN</button>
+          <button id="setup-btn" class="secondary-btn">SETTINGS</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

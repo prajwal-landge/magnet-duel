@@ -1,0 +1,13 @@
+{
+  "name": "magnet-duel",
+  "version": "1.0.0",
+  "description": "Premium 1v1 Physics Arcade Game",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}
