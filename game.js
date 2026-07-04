@@ -3,6 +3,10 @@
  * Physics, Bot AI, Web Audio Synthesis, Particles & UI Bindings
  */
 
+// Initialize Vercel Web Analytics
+import { inject } from '@vercel/analytics';
+inject();
+
 // ==========================================
 // 1. UTILITIES & VECTOR MATH
 // ==========================================
